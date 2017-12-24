@@ -8,7 +8,7 @@ A first few set of simple coding rules are put in place for this project:
   - .section .text on the first line of .S files.
   - .intel_syntax noprefix on the second line of .S files.
   - Everything is in lowercase, except where required.
-- Use C as little as possible and use C++ wherever you can. Convert char[] to std::string if you can.
+- Use C as little as possible and use C++ wherever you can. Convert char[] to std::string if the char[] version is not required and conversion isn't unnecessary.
 - Use Windows API types when calling Windows functions. Try to convert the return value to their C/C++ equivalents if there is a return value.
   - Explicitly use the Unicode "W" variants of Windows functions. Do not rely on Unicode define and do not use TCHAR.
 
