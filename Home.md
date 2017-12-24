@@ -1,0 +1,1 @@
+Welcome to the SlashDiablo-Tools wiki! This page is dedicated to hosting code for tools made for /r/SlashDiablo and its sibling server, /r/Diablo2Resurgence. The code is built on top of D2Template, made by Olivier Verville and is licensed under the Apache License 2.0.
