@@ -2,6 +2,7 @@ The original D2Template project is an excellent choice for providing plenty of a
 
 * It does not provide a way to detect versions, and blindly applies patches regardless of version.
   * If some patch code is version dependent, then there isn't any way to ensure that certain patches work only on certain versions.
+  * Version 1.14 removes nearly all the DLL files and puts them into Game.exe.
 * Much of the code is written in a C-like fashion, keeping it under global namespace.
   * In addition, various advancements in C++ to increase readability and performance are not applied in the original.
 * There is no standard way to create a config files.
