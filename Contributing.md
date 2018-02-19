@@ -23,7 +23,7 @@ Another reason is that MinGW-w64 is consistently implementing the latest release
 # Compiler Settings
 In order to ensure that the code can compile on your machine without having dependencies, here are a list of things you will need to do:
 
-* Add "-std=c++11" (this isn't a legacy project, so start with the newest standard as of writing)
+* Add "-std=c++1z" (this isn't a legacy project, so start with the newest standard as of writing)
 * Add "-l Version" to libraries
 
 You must also compile with "-Wall" to resolve warnings explicitly. Do not expect your code to be accepted if it compiles with warnings.
