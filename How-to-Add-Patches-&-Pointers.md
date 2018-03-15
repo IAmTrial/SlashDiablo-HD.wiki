@@ -1,32 +1,39 @@
 # Adding Patches
-Writing a patch is as simple as following this format:
+When writing a patch that replaces game code with an interception, use the following format:
 ```C
-D2Patch(D2Offset(D2TEMPLATE_DLL_FILES::NAME_OF_DLL, {
-    1.07_ptr, 1.08_ptr, 1.09_ptr, 1.09b_ptr, 1.09c_ptr, 1.09d_ptr,
-    1.10_ptr, 1.11_ptr, 1.11b_ptr, 1.12_ptr, 1.13c_ptr, 1.13d_ptr,
-    1.14a_ptr, 1.14b_ptr, 1.14c_ptr, 1.14d_ptr
-}), PATCH_TYPE, Use relative address? true/false, Number of bytes to patch)
+std::make_shared<D2InterceptorPatch>(D2Offset(D2TEMPLATE_DLL_FILES::DLL, {
+        { GameVersion::VERSION, offset },
+        { GameVersion::VERSION, offset },
+    }), OpCode::OPCODE, (void*) FUNCTION, Number of Bytes to Override)
 ```
 
-And if you are accustomed to the format used in the original:
+However, for patches that utilize the original D2Template way of patching, follow this format:
 ```C
-{{ D2TEMPLATE_DLL_FILES::NAME_OF_DLL, {
-    1.07_ptr, 1.08_ptr, 1.09_ptr, 1.09b_ptr, 1.09c_ptr, 1.09d_ptr,
-    1.10_ptr, 1.11_ptr, 1.11b_ptr, 1.12_ptr, 1.13c_ptr, 1.13d_ptr,
-    1.14a_ptr, 1.14b_ptr, 1.14c_ptr, 1.14d_ptr
-}}, PATCH_TYPE, Use relative address? true/false, Number of bytes to patch}
+std::make_shared<D2AnyPatch>(D2Offset(D2TEMPLATE_DLL_FILES::DLL, {
+        { GameVersion::VERSION, offset },
+        { GameVersion::VERSION, offset },
+    }), Patch Data, Relative Addressing (true/false), Number of Bytes to Patch)
 ```
 
-Be warned! If any offset entry for one particular version is 0, then the game won't patch at all or will crash!
+Note that if a particular entry is left empty, then the game won't patch at all or will crash for that particular version.
 
 # How to intentionally prevent a patch
-Sometimes, you might have interception code that only works on certain versions of the game. Instead of rewriting your code to fulfill the requirements of the two different versions, simply change the offset used for that version to D2Patch::NO_PATCH, like so:
+Sometimes, you might have interception code that only works on certain versions of the game. Instead of rewriting your code to fulfill the requirements of the two different versions, simply add an entry for that version and specify the offset to be D2Patch::NO_PATCH, like so:
 ```C
-D2Patch(D2Offset(D2TEMPLATE_DLL_FILES::NAME_OF_DLL, {
-    D2Patch::NO_PATCH, D2Patch::NO_PATCH, D2Patch::NO_PATCH, D2Patch::NO_PATCH, D2Patch::NO_PATCH, D2Patch::NO_PATCH,
-    D2Patch::NO_PATCH, D2Patch::NO_PATCH, D2Patch::NO_PATCH, D2Patch::NO_PATCH, 1.13c_ptr, 1.13d_ptr,
-    D2Patch::NO_PATCH, D2Patch::NO_PATCH, D2Patch::NO_PATCH, D2Patch::NO_PATCH
-}), (DWORD) SomeD2Interception, true, 0),
+std::make_shared<D2InterceptorPatch>(D2Offset(D2TEMPLATE_DLL_FILES::D2DLL_D2CLIENT, {
+        { GameVersion::VERSION_107, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_108, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_109, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_109b, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_109c, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_109d, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_110, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_111, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_111b, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_112, D2Patch::NO_PATCH },
+        { GameVersion::VERSION_113c, 0xDEAD },
+        { GameVersion::VERSION_113d, 0xBEEF },
+    }), OpCode::CALL, (void*) SomeFunction, 0xDEADBEEF)
 ```
 Do not abuse this feature to make the game not crash on unsupported versions. Doing so will make it ambiguous as to whether a NO_PATCH is intentional. The game should crash if the version is unsupported.
 
@@ -38,13 +45,19 @@ D2VAR(DLL, NAME, TYPE, OFFSETS)
 D2PTR(DLL, NAME, OFFSETS)
 
 // For example:
-D2VAR(D2GFX, WindowWidth, int, (1.07_ptr, 1.08_ptr, 1.09_ptr, 1.09b_ptr, 1.09c_ptr, 1.09d_ptr,
-                                1.10_ptr, 1.11_ptr, 1.11b_ptr, 1.12_ptr, 1.13c_ptr, 1.13d_ptr,
-                                1.14a_ptr, 1.14b_ptr, 1.14c_ptr, 1.14d_ptr));
+D2VAR(D2CLIENT, SomeD2Variable, int, (
+    { GameVersion::VERSION_112, 1.12_ptr },
+    { GameVersion::VERSION_113c, 1.13c_ptr },
+    { GameVersion::VERSION_113d, 1.13d_ptr },
+    { GameVersion::VERSION_114d, 1.14d_ptr })
+);
 
-D2FUNC(D2GFX, GetResolutionMode, int, __stdcall, (), (1.07_ptr, 1.08_ptr, 1.09_ptr, 1.09b_ptr, 1.09c_ptr, 1.09d_ptr,
-                                                      1.10_ptr, 1.11_ptr, 1.11b_ptr, 1.12_ptr, 1.13c_ptr, 1.13d_ptr,
-                                                      1.14a_ptr, 1.14b_ptr, 1.14c_ptr, 1.14d_ptr));
+D2FUNC(D2GFX, SomeD2Function, int, __stdcall, (), (
+    { GameVersion::VERSION_112, 1.12_ptr },
+    { GameVersion::VERSION_113c, 1.13c_ptr },
+    { GameVersion::VERSION_113d, 1.13d_ptr },
+    { GameVersion::VERSION_114d, 1.14d_ptr })
+);
 ```
 
 There are 3 types of pointers that can be added: Variables, Functions, and Pointers.
