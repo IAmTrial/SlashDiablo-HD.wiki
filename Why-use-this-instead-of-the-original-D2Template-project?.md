@@ -6,5 +6,5 @@ The original D2Template project is an excellent choice for providing plenty of a
 * Much of the code is written in a C-like fashion, keeping it under global namespace.
   * In addition, various advancements in C++ to increase readability and performance are not applied in the original.
 * There is no standard way to create a config files.
-
+* Writing an interception patch is tedious (by requiring at least 2 patches, but in most cases 3 patches), even though it is the most common patch type.
 This fork of D2Template attempts to resolve these issues to allow for much better portability and code quality. Even pointer macros in D2Ptrs.h are written in such a way that they are easier to understand and very likely do not require changes in the future.
